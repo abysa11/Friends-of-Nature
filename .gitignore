@@ -8,3 +8,4 @@ dist/
 
 # локальный кэш инструмента проверки дизайна
 .impeccable/hook.cache.json
+.vercel/
