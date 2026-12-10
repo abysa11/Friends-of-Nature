@@ -14,7 +14,8 @@
  * FOREST_STEPS — сколько очков класса нужно, чтобы лес перешёл в фазу 2, 3 и 4.
  */
 window.FON_CONFIG = {
-  API_BASE: "",
+  // На Render и локально API на том же домене; на Vercel и любом другом домене — сервер на Render.
+  API_BASE: /^(localhost|127\.0\.0\.1|.*\.onrender\.com)$/.test(window.location.hostname) || window.location.protocol === "file:" ? "" : "https://friends-of-nature.onrender.com",
   // Демо нужно только при открытии index.html напрямую; на опубликованном
   // сайте комнаты всегда должны создаваться через общий backend.
   ALLOW_DEMO: window.location.protocol === "file:",

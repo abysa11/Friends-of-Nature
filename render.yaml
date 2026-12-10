@@ -1,6 +1,6 @@
 services:
   - type: web
-    name: sproutly
+    name: friends-of-nature
     runtime: node
     plan: free
     rootDir: sproutly
