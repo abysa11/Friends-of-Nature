@@ -5,3 +5,6 @@ dist/
 .env.*
 *.log
 .vite/
+
+# локальный кэш инструмента проверки дизайна
+.impeccable/hook.cache.json

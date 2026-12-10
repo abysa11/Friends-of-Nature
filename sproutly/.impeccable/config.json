@@ -1,0 +1,26 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "index.html"
+        ],
+        "createdAt": "2026-12-10T17:16:34.079Z",
+        "reason": "Claude decision: cream background is sampled from the user-supplied Sproutly logo artwork (#FBF8EF vs logo bg #FCFBF2), deliberate brand palette"
+      },
+      {
+        "rule": "cream-palette",
+        "value": "*",
+        "files": [
+          "assets.html"
+        ],
+        "createdAt": "2026-12-10T17:16:34.096Z",
+        "reason": "Claude decision: cream background is sampled from the user-supplied Sproutly logo artwork (#FBF8EF vs logo bg #FCFBF2), deliberate brand palette"
+      }
+    ]
+  }
+}
