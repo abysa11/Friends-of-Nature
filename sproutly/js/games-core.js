@@ -43,6 +43,44 @@ FON.paint = function (btn, o) {
 };
 
 /* Контекст игры: всё, что игра создаёт (таймеры, слушатели), чистится автоматически. */
+/* Иконки (24×24, линия 2px). Первоклассники читают медленно: рядом с числом и на кнопках — картинка. */
+FON.ICON = {
+  back: '<path d="M15 18l-6-6 6-6"/>', chev: '<path d="M9 18l6-6-6-6"/>',
+  student: '<path d="M4 9l8-4 8 4-8 4-8-4z"/><path d="M8 11v4c0 1.5 1.8 3 4 3s4-1.5 4-3v-4"/><path d="M20 9v5"/>',
+  teacher: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
+  plus: '<path d="M12 5v14M5 12h14"/>', key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
+  leaf: '<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
+  board: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/>',
+  phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
+  check: '<path d="M5 12l5 5L20 7"/>', x: '<path d="M6 6l12 12M18 6L6 18"/>',
+  star: '<path d="M12 3.5l2.6 5.3 5.9.9-4.3 4.1 1 5.8L12 16.8l-5.2 2.8 1-5.8-4.3-4.1 5.9-.9z"/>',
+  flag: '<path d="M5 21V4M5 4h11l-2 4 2 4H5"/>',
+  flame: '<path d="M12 3c1 3 5 5 5 10a5 5 0 0 1-10 0c0-2 1-3.5 2-4.5 0 2 1 3 2 3 0-3-1-5 1-8.5z"/>',
+  coin: '<circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="4"/>',
+  trash: '<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',
+  search: '<circle cx="11" cy="11" r="6"/><path d="M20 20l-4.5-4.5"/>',
+  wrench: '<path d="M14.5 6.5a4 4 0 0 0-5.4 5.1L4 16.7 7.3 20l5.1-5.1a4 4 0 0 0 5.1-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+  pin: '<path d="M12 21s7-6.2 7-11.5A7 7 0 0 0 5 9.5C5 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/>',
+  link: '<path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/>',
+  wind: '<path d="M3 8h11a3 3 0 1 0-3-3M3 12h15a3 3 0 1 1-3 3M3 16h8"/>',
+  drop: '<path d="M12 3c3 4.5 6 7.5 6 11a6 6 0 0 1-12 0c0-3.5 3-6.5 6-11z"/>',
+  bee: '<ellipse cx="12" cy="14" rx="5" ry="6"/><path d="M7 13h10M7.6 16.5h8.8M10 8C8 4.5 4.5 5 5.5 8.5M14 8c2-3.5 5.5-3 4.5.5"/>',
+  tree: '<path d="M12 3l6 9h-3l4 6H5l4-6H6z"/><path d="M12 18v3"/>',
+  replay: '<path d="M4 12a8 8 0 1 0 2.3-5.7"/><path d="M4 4v4h4"/>',
+  grid: '<rect x="4" y="4" width="7" height="7" rx="1.5"/><rect x="13" y="4" width="7" height="7" rx="1.5"/><rect x="4" y="13" width="7" height="7" rx="1.5"/><rect x="13" y="13" width="7" height="7" rx="1.5"/>',
+  bulb: '<path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/>',
+  next: '<path d="M5 12h14M13 6l6 6-6 6"/>',
+  sound: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+  mute: '<path d="M4 9v6h4l5 4V5L8 9z"/><path d="M17 9l5 6M22 9l-5 6"/>',
+  expand: '<path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/>',
+  shrink: '<path d="M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5"/>',
+  hand: '<path d="M9 13V5a1.5 1.5 0 0 1 3 0v6M12 10V4a1.5 1.5 0 0 1 3 0v7M15 10.5V6a1.5 1.5 0 0 1 3 0v8a6 6 0 0 1-6 6h-1a6 6 0 0 1-5-2.7L3.5 14a1.5 1.5 0 0 1 2.4-1.8L9 15"/>',
+  city: '<path d="M3 21h18M5 21V9l5-3v15M10 21V4h9v17"/><path d="M13 8h3M13 12h3M13 16h3"/>'
+};
+FON.icon = n => FON.h("span", { class: "ic ic-" + n, "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + (FON.ICON[n] || "") + "</svg>" });
+/* Кнопка «иконка + короткое слово» */
+FON.ibtn = (ic, label, cls, onclick) => FON.h("button", { class: "btn" + (cls ? " " + cls : ""), type: "button", onclick }, FON.icon(ic), FON.h("span", null, label));
+
 FON.makeCtx = function (el, hooks) {
   const h = FON.h, T = FON.T;
   const cleanups = [];
@@ -63,7 +101,7 @@ FON.makeCtx = function (el, hooks) {
     on(target, ev, fn, opts) { target.addEventListener(ev, fn, opts); cleanups.push(() => target.removeEventListener(ev, fn, opts)); },
     hud(defs) {
       const box = h("div", { class: "hud" }), refs = {};
-      defs.forEach(d => { const b = h("b", null, d.val == null ? "0" : d.val); refs[d.k] = b; box.append(h("div", { class: "stat" }, h("small", null, d.label), b)); });
+      defs.forEach(d => { const b = h("b", null, d.val == null ? "0" : d.val); refs[d.k] = b; box.append(h("div", { class: "stat" + (d.ic ? " has-ic" : ""), title: d.label }, d.ic ? FON.icon(d.ic) : null, h("small", null, d.label), b)); });
       ctx.el.append(box);
       /* значение подпрыгивает, когда меняется: ребёнок видит, что очки пришли */
       const bump = b => { b.classList.remove("bump"); void b.offsetWidth; b.classList.add("bump"); };
@@ -101,8 +139,8 @@ FON.makeCtx = function (el, hooks) {
         h("p", { class: "bestline" }, record ? FON.T("Новый рекорд! Было: ", "New record! Before: ") + prevBest : prevBest ? FON.T("Твой рекорд: ", "Your best: ") + Math.max(prevBest, score) : FON.T("Это твой первый результат в этой игре.", "This is your first score in this game.")),
         coins ? h("p", { class: "coinline" }, "+" + coins + " " + FON.coinWord(coins) + FON.T(" для «Своего леса»", " for “My Forest”")) : null, box,
         h("div", { class: "btnrow", style: { justifyContent: "center" } },
-          h("button", { class: "btn", onclick: hooks.restart }, FON.ui("again")),
-          h("button", { class: "btn alt", onclick: hooks.exit }, FON.ui("toGames"))));
+          FON.ibtn("replay", FON.ui("again"), "", hooks.restart),
+          FON.ibtn("grid", FON.ui("toGames"), "alt", hooks.exit)));
       el.append(h("div", { class: sub ? "two" : "" }, left, right));
       if (sub) sub.then(r => {
         if (!r || !el.isConnected) return;
@@ -257,9 +295,10 @@ FON.card = function (ctx, o) {
   return new Promise(res => {
     const close = () => { wrap.remove(); res(); };
     const wrap = FON.h("div", { class: "cardwrap" }, FON.h("div", { class: "factcard" + (o.ok === false ? " no" : o.ok ? " ok" : "") },
+      o.ok === true || o.ok === false ? FON.h("span", { class: "verdict" }, FON.icon(o.ok ? "check" : "x")) : null,
       o.pic ? FON.pic(o.pic, { label: o.picLabel, cls: "factpic" }) : null, o.art || null,
       o.title ? FON.h("b", null, o.title) : null, o.text ? FON.h("p", null, o.text) : null,
-      FON.h("button", { class: "btn", type: "button", onclick: close }, o.btn || FON.T("Дальше", "Next"))));
+      FON.h("button", { class: "btn", type: "button", onclick: close }, FON.h("span", null, o.btn || FON.T("Дальше", "Next")), FON.icon("next"))));
     ctx.el.append(wrap);
     const b = wrap.querySelector("button"); try { b.focus({ preventScroll: true }); } catch (e) {}
   });

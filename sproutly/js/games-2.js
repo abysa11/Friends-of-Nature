@@ -13,10 +13,10 @@
       const LIFE = [["sea/fish", T("Рыбка", "Fish"), T("Рыбка испугалась и уплыла. Рыбы часто путают пластик с едой.", "The fish got scared and swam off. Fish often mistake plastic for food.")], ["sea/turtle", T("Черепаха", "Turtle"), T("Черепаха живёт до 100 лет, если в море нет пакетов.", "A turtle can live 100 years if the sea has no plastic bags.")], ["sea/jelly", T("Медуза", "Jellyfish"), T("Медуза на 95% состоит из воды.", "A jellyfish is 95% water.")], ["sea/crab", T("Краб", "Crab"), T("Краб ходит боком и чистит морское дно.", "A crab walks sideways and cleans the sea floor.")], ["sea/dolphin", T("Дельфин", "Dolphin"), T("Дельфины разговаривают друг с другом свистом.", "Dolphins talk to each other by whistling.")]];
       const LV = [{ t: 6, a: 2, sp: 40 }, { t: 8, a: 3, sp: 60 }, { t: 10, a: 4, sp: 80 }];
       let lv = 0, score = 0, bumps = 0, left = 0, items = [], fish = [], wave = false;
-      const hud = ctx.hud([{ k: "l", label: T("Уровень", "Level"), val: "1/3" }, { k: "t", label: T("Мусора осталось", "Litter left"), val: 0 }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
+      const hud = ctx.hud([{ k: "l", ic: "flag", label: T("Уровень", "Level"), val: "1/3" }, { k: "t", ic: "trash", label: T("Мусора осталось", "Litter left"), val: 0 }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
       const sea = h("div", { class: "sea" });
       const basket = FON.thing("sea/basket", T("Корзина", "Basket"), "basket");
-      const log = h("div", { class: "log" }, T("Тащи мусор в корзину наверху. Обходи рыб и черепах!", "Drag litter to the basket at the top. Steer around fish and turtles!"));
+      const log = h("div", { class: "log hint-hand" }, T("Тащи мусор в корзину наверху. Обходи рыб и черепах!", "Drag litter to the basket at the top. Steer around fish and turtles!"));
       sea.append(basket); ctx.el.append(sea, log);
       basket.addEventListener("click", () => FON.poke(basket, T("Корзина: сюда собираем мусор из моря.", "Basket: collect the sea litter here."), log));
       const pos = (el, x, y) => { el.style.left = "calc((100% - 64px) * " + (x / 100) + ")"; el.style.top = "calc((100% - 64px) * " + (y / 100) + ")"; };
@@ -83,7 +83,7 @@
       const { h, T, R } = ctx;
       const NAMES = [T("Семечко", "Seed"), T("Росток", "Sprout"), T("Саженец", "Sapling"), T("Молодое дерево", "Young tree"), T("Большое дерево", "Big tree"), T("Дерево с яблоками", "Apple tree")];
       let stage = -1, dug = 0, water = 40, light = 60, grow = 0, score = 0, bugs = [], weeds = [], cloud = null, pouring = false, apples = 0, paused = false;
-      const hud = ctx.hud([{ k: "st", label: T("Стадия", "Stage"), val: NAMES[0] }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
+      const hud = ctx.hud([{ k: "st", ic: "leaf", label: T("Стадия", "Stage"), val: NAMES[0] }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
       const wM = ctx.meter(T("Вода", "Water"), "sky"), lM = ctx.meter(T("Свет", "Light"), "sun"), gM = ctx.meter(T("Рост", "Growth"));
       const garden = h("div", { class: "garden" });
       const sun = h("div", { class: "sun" });
@@ -91,7 +91,7 @@
       garden.append(sun, plant, hole);
       const seed = FON.thing("tree/seed", T("Семечко", "Seed"));
       const can = FON.thing("tree/can", T("Лейка", "Watering can"));
-      const log = h("div", { class: "log" }, T("Нажми на землю 3 раза, чтобы выкопать ямку.", "Tap the ground 3 times to dig a hole."));
+      const log = h("div", { class: "log hint-hand" }, T("Нажми на землю 3 раза, чтобы выкопать ямку.", "Tap the ground 3 times to dig a hole."));
       const tb = h("div", { class: "dock" }, seed, can);
       ctx.el.append(h("div", { class: "meters" }, wM.row, lM.row, gM.row), garden, log, tb);
       const status = () => stage < 0 ? T("Здесь будет дерево. Сначала выкопай ямку и посади семечко.", "A tree will grow here. Dig a hole and plant the seed first.")
@@ -190,10 +190,10 @@
           bad: [["det/smoke", T("Чёрный дым из трубы", "Black smoke from a chimney"), T("Дым загрязняет воздух, которым мы дышим.", "Smoke pollutes the air we breathe.")], ["det/tap", T("Открытый кран", "Running tap"), T("Из открытого крана за минуту утекает около 10 литров воды.", "A running tap wastes about 10 litres a minute.")], ["det/fullbin", T("Переполненная урна", "Overflowing bin"), T("Мусор разлетается по улице. Урну пора вывезти.", "Litter blows down the street. The bin needs emptying.")], ["det/caridle", T("Машина с работающим мотором", "Car idling"), T("Машина стоит, а мотор работает и дымит зря.", "The car is parked, but the engine is running and polluting.")], ["det/window", T("Свет в пустой комнате", "Light on in an empty room"), T("Уходя, выключай свет!", "Turn off the lights when you leave!")]] }
       ];
       let si = 0, score = 0, miss = 0, found = 0;
-      const hud = ctx.hud([{ k: "sc", label: T("Место", "Place"), val: "" }, { k: "f", label: T("Найдено", "Found"), val: "0/5" }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
+      const hud = ctx.hud([{ k: "sc", ic: "pin", label: T("Место", "Place"), val: "" }, { k: "f", ic: "search", label: T("Найдено", "Found"), val: "0/5" }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
       const scene = h("div", { class: "field scenegrid" });
-      const hint = h("button", { class: "btn alt sm", type: "button", onclick: () => { const u = [...scene.querySelectorAll(".spotc.bad:not(.found)")]; if (!u.length) return; const s = R.pick(u); s.classList.add("hinted"); setTimeout(() => s.classList.remove("hinted"), 1600); score = Math.max(0, score - 5); hud.set("s", score); } }, T("Подсказка (−5)", "Hint (−5)"));
-      const log = h("div", { class: "log" }, T("Рассмотри картинку и нажми на то, что вредит природе.", "Look closely and tap what harms nature."));
+      const hint = h("button", { class: "btn alt sm", type: "button", onclick: () => { const u = [...scene.querySelectorAll(".spotc.bad:not(.found)")]; if (!u.length) return; const s = R.pick(u); s.classList.add("hinted"); setTimeout(() => s.classList.remove("hinted"), 1600); score = Math.max(0, score - 5); hud.set("s", score); } }, FON.icon("bulb"), h("span", null, T("Подсказка (−5)", "Hint (−5)")));
+      const log = h("div", { class: "log hint-hand" }, T("Рассмотри картинку и нажми на то, что вредит природе.", "Look closely and tap what harms nature."));
       ctx.el.append(scene, log, h("div", { class: "btnrow" }, hint));
       function play() {
         const S = SCENES[si]; scene.innerHTML = ""; found = 0;
@@ -238,11 +238,11 @@
       map[6].t = "factory"; map[30].t = "factory";
       let money = 120, sel = null;
       const INFO = { house: T("Дом. На крышу можно поставить солнечную панель.", "A house. You can put a solar panel on the roof."), factory: T("Завод дымит. Посади рядом деревья — они задержат дым.", "The factory smokes. Plant trees next to it to catch the smoke."), road: T("Дорога. Сделай на ней велодорожку.", "A road. Turn it into a bike lane."), empty: T("Пустой участок. Здесь можно строить.", "An empty plot. You can build here.") };
-      const hud = ctx.hud([{ k: "m", label: T("Деньги", "Money"), val: money }, { k: "e", label: T("Чистота воздуха", "Clean air"), val: 0 }, { k: "st", label: T("Звёзды", "Stars"), val: "0/3" }]);
+      const hud = ctx.hud([{ k: "m", ic: "coin", label: T("Деньги", "Money"), val: money }, { k: "e", ic: "wind", label: T("Чистота воздуха", "Clean air"), val: 0 }, { k: "st", ic: "star", label: T("Звёзды", "Stars"), val: "0/3" }]);
       const grid = h("div", { class: "citygrid", style: { gridTemplateColumns: "repeat(" + W + ",1fr)" } });
       const cellEls = map.map((c, i) => { const el = h("div", { class: "ccell" }); el.dataset.i = i; el.addEventListener("click", () => sel ? build(sel, i) : map[i].add ? removeAt(i) : FON.poke(el, INFO[map[i].t], log)); grid.append(el); return el; });
-      const pal = h("div", { class: "dock" }), log = h("div", { class: "log" }, T("Перетащи постройку на карту. Нажми на свою постройку, чтобы убрать её и вернуть деньги.", "Drag a building onto the map. Tap your building to remove it and get the money back."));
-      const finish = h("button", { class: "btn", type: "button", onclick: () => { const e = eco(); ctx.end(Math.max(0, e.score) * 3, e.score >= 90, stars(e.score) + "/3 " + T("звезды", "stars")); } }, T("Город готов!", "City is done!"));
+      const pal = h("div", { class: "dock" }), log = h("div", { class: "log hint-hand" }, T("Перетащи постройку на карту. Нажми на свою постройку, чтобы убрать её и вернуть деньги.", "Drag a building onto the map. Tap your building to remove it and get the money back."));
+      const finish = h("button", { class: "btn", type: "button", onclick: () => { const e = eco(); ctx.end(Math.max(0, e.score) * 3, e.score >= 90, stars(e.score) + "/3 " + T("звезды", "stars")); } }, FON.icon("city"), h("span", null, T("Город готов!", "City is done!")));
       Object.keys(B).forEach(k => { const el = h("div", { class: "thing pal" }, FON.pic(B[k].k, { label: B[k].n }), h("span", null, B[k].n), h("small", null, B[k].c + " " + FON.coinWord(B[k].c))); el.dataset.k = k; pal.append(el); FON.drag(ctx, el, { targets: () => cellEls, drop: t => { if (t) build(k, +t.dataset.i); return false; },
         tap: () => { sel = sel === k ? null : k; [...pal.children].forEach(x => x.classList.toggle("sel", x.dataset.k === sel)); if (sel) { sfx.pick(); log.textContent = B[k].n + T(": теперь нажми на клетку на карте.", ": now tap a tile on the map."); } } }); });
       ctx.el.append(grid, log, h("div", { class: "btnrow" }, finish), pal);

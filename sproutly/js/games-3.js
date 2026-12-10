@@ -54,10 +54,10 @@
       };
       const keys = R.shuffle(Object.keys(A)).slice(0, 10);
       let round = 0, score = 0, hinted = false, t0 = 0, right = 0;
-      const hud = ctx.hud([{ k: "r", label: T("Вопрос", "Question"), val: "1/10" }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
+      const hud = ctx.hud([{ k: "r", ic: "flag", label: T("Вопрос", "Question"), val: "1/10" }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
       const snow = h("div", { class: "snow", title: T("Нажми, чтобы следы появились ещё раз", "Tap to show the tracks again"), onclick: () => { snow.innerHTML = trailSVG(keys[round]); sfx.pop(); } }), opts = h("div", { class: "opts tracks-opts" }), log = h("div", { class: "log" });
-      const hintB = h("button", { class: "btn alt sm", type: "button", onclick: () => { if (hinted) return; hinted = true; log.textContent = T("Подсказка: ", "Hint: ") + A[keys[round]][1]; } }, T("Подсказка", "Hint"));
-      const replay = h("button", { class: "btn alt sm", type: "button", onclick: () => { snow.innerHTML = trailSVG(keys[round]); } }, T("Пройти ещё раз", "Walk again"));
+      const hintB = h("button", { class: "btn alt sm", type: "button", onclick: () => { if (hinted) return; hinted = true; log.textContent = T("Подсказка: ", "Hint: ") + A[keys[round]][1]; } }, FON.icon("bulb"), h("span", null, T("Подсказка", "Hint")));
+      const replay = h("button", { class: "btn alt sm", type: "button", onclick: () => { snow.innerHTML = trailSVG(keys[round]); } }, FON.icon("replay"), h("span", null, T("Пройти ещё раз", "Walk again")));
       ctx.el.append(h("p", { class: "sub" }, T("Кто прошёл по снегу?", "Who walked across the snow?")), snow, h("div", { class: "btnrow" }, hintB, replay), opts, log);
       function ask() {
         const k = keys[round]; hinted = false; t0 = performance.now(); hud.set("r", (round + 1) + "/10"); log.textContent = ""; snow.innerHTML = trailSVG(k);
@@ -85,7 +85,7 @@
       const FLOWERS = [["bees/daisy", T("Ромашка", "Daisy")], ["bees/clover", T("Клевер", "Clover")], ["bees/lavender", T("Лаванда", "Lavender")], ["bees/sunflower", T("Подсолнух", "Sunflower")], ["bees/linden", T("Липа", "Linden")]];
       const LV = [{ goal: 5, slots: 6, bees: 2 }, { goal: 12, slots: 9, bees: 3 }, { goal: 20, slots: 12, bees: 4 }];
       let lv = 0, honey = 0, sick = 0, slots = [], bees = [];
-      const hud = ctx.hud([{ k: "h", label: T("Мёд", "Honey"), val: "0/5" }, { k: "b", label: T("Пчёлы", "Bees"), val: 2 }]);
+      const hud = ctx.hud([{ k: "h", ic: "drop", label: T("Мёд", "Honey"), val: "0/5" }, { k: "b", ic: "bee", label: T("Пчёлы", "Bees"), val: 2 }]);
       const area = h("div", { class: "field meadow" });
       const beehome = h("div", { class: "beehome" });
       const hive = h("div", { class: "hive" }, FON.pic("bees/hive", { label: T("Улей", "Hive") }), h("span", null, T("Улей", "Hive")), h("div", { class: "jar" }, h("i")), beehome);
@@ -93,7 +93,7 @@
       const pickBee = b => { selB = selB === b ? null : b; bees.forEach(x => x.el.classList.toggle("sel", x === selB)); if (selB) { sfx.pick(); log.textContent = selB.st === "loaded" ? T("Теперь нажми на улей.", "Now tap the hive.") : T("Теперь нажми на цветок с нектаром.", "Now tap a flower with nectar."); } };
       hive.addEventListener("click", e => { if (e.target.closest(".beetok")) return; if (selB) { const b = selB; pickBee(b); drop(b, hive); } else FON.poke(hive, T("В улье ", "The hive has ") + honey + T(" капель мёда. Неси сюда нектар.", " drops of honey. Bring nectar here."), log); });
       const garden = h("div", { class: "flowerbed" });
-      const log = h("div", { class: "log" }, T("Перетащи пчелу на цветок с нектаром (он светится), а потом обратно в улей.", "Drag a bee to a glowing flower with nectar, then back to the hive."));
+      const log = h("div", { class: "log hint-hand" }, T("Перетащи пчелу на цветок с нектаром (он светится), а потом обратно в улей.", "Drag a bee to a glowing flower with nectar, then back to the hive."));
       area.append(hive, garden); ctx.el.append(area, log);
       function addSlot(type) {
         const s = { el: h("button", { class: "fslot", type: "button" }), type: type || "flower", f: R.pick(FLOWERS.slice(0, 2 + lv * 1.5 | 0)), nectar: true, t: 0 };
@@ -189,10 +189,10 @@
         [T("Мусор в лесу сам исчезает за одну зиму.", "Litter in the forest disappears by itself in one winter."), false, T("Миф. Пластик, стекло и металл лежат в лесу десятки и сотни лет.", "Myth. Plastic, glass and metal stay for decades or centuries.")]
       ]).slice(0, 10);
       let i = 0, score = 0, streak = 0, locked = false, t0 = 0;
-      const hud = ctx.hud([{ k: "q", label: T("Вопрос", "Question"), val: "1/10" }, { k: "s", label: T("Очки", "Score"), val: 0 }, { k: "r", label: T("Серия", "Streak"), val: 0 }]);
+      const hud = ctx.hud([{ k: "q", ic: "flag", label: T("Вопрос", "Question"), val: "1/10" }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }, { k: "r", ic: "flame", label: T("Серия", "Streak"), val: 0 }]);
       const deck = h("div", { class: "deck" }, h("div", { class: "side myth" }, T("← Миф", "← Myth")), h("div", { class: "side truth" }, T("Правда →", "True →")));
-      const bMyth = h("button", { class: "btn alt", type: "button", onclick: () => answer(false) }, T("Миф", "Myth"));
-      const bTrue = h("button", { class: "btn", type: "button", onclick: () => answer(true) }, T("Правда", "True"));
+      const bMyth = FON.ibtn("x", T("Миф", "Myth"), "alt", () => answer(false));
+      const bTrue = FON.ibtn("check", T("Правда", "True"), "", () => answer(true));
       ctx.el.append(deck, h("div", { class: "btnrow", style: { justifyContent: "center" } }, bMyth, bTrue));
       let card = null;
       function show() {
@@ -233,12 +233,12 @@
       const KEY = "fon_myforest_" + FON.walletKey;
       let items = []; try { items = JSON.parse(localStorage.getItem(KEY)) || []; } catch (e) {}
       const save = () => { try { localStorage.setItem(KEY, JSON.stringify(items)); } catch (e) {} };
-      const hud = ctx.hud([{ k: "c", label: T("Монеты", "Coins"), val: FON.wallet.get() }, { k: "n", label: T("В лесу", "In the forest"), val: items.length }]);
+      const hud = ctx.hud([{ k: "c", ic: "coin", label: T("Монеты", "Coins"), val: FON.wallet.get() }, { k: "n", ic: "tree", label: T("В лесу", "In the forest"), val: items.length }]);
       const plot = h("div", { class: "plot" }), trash = h("div", { class: "sellzone" }, T("Перетащи сюда, чтобы убрать (вернётся половина монет)", "Drag here to remove (half the coins back)"));
       const shop = h("div", { class: "dock" }), log = h("div", { class: "log" });
       const info = FON.wallet.get() < 3 ? T("Монет пока мало. Сыграй в другие игры: за каждые 5 очков ты получаешь 1 монету.", "Not many coins yet. Play other games: every 5 points gives you 1 coin.") : T("Купи что-нибудь в магазине и перетащи на свой участок.", "Buy something in the shop and drag it around your plot.");
       log.textContent = info;
-      ctx.el.append(plot, trash, log, h("div", { class: "btnrow" }, h("button", { class: "btn", type: "button", onclick: () => ctx.exit() }, T("Готово", "Done"))), shop);
+      ctx.el.append(plot, trash, log, h("div", { class: "btnrow" }, h("button", { class: "btn", type: "button", onclick: () => ctx.exit() }, FON.icon("check"), h("span", null, T("Готово", "Done")))), shop);
       plot.addEventListener("click", e => { if (e.target === plot) FON.poke(plot, T("Это твой участок. Купи что-нибудь внизу, и оно появится здесь.", "This is your plot. Buy something below and it will appear here."), log); });
       const name = k => SHOP.find(s => s[0] === k)[1], price = k => SHOP.find(s => s[0] === k)[2];
       function drawShop() {

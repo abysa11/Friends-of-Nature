@@ -26,12 +26,12 @@
         ["trash/eggshell", T("Яичная скорлупа", "Eggshell"), "food"], ["trash/bread", T("Корка хлеба", "Bread crust"), "food"]
       ]).slice(0, 12);
       let score = 0, done = 0, firstTry = 0, streak = 0, sel = null, asked = false; const queue = ITEMS.slice();
-      const hud = ctx.hud([{ k: "s", label: T("Очки", "Score"), val: 0 }, { k: "d", label: T("Разобрано", "Sorted"), val: "0/12" }, { k: "r", label: T("Серия", "Streak"), val: 0 }]);
+      const hud = ctx.hud([{ k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }, { k: "d", ic: "check", label: T("Разобрано", "Sorted"), val: "0/12" }, { k: "r", ic: "flame", label: T("Серия", "Streak"), val: 0 }]);
       const tray = h("div", { class: "tray" });
       const bins = BINS.map(b => h("button", { class: "sbin", type: "button", onclick: e => sel ? tryPut(sel, binEl(b[0])) : FON.poke(e.currentTarget, b[1] + ": " + b[3], log) }, FON.pic(b[2], { label: b[1] }), h("b", null, b[1])));
       bins.forEach((el, i) => el.dataset.cat = BINS[i][0]);
       const binEl = c => bins.find(b => b.dataset.cat === c);
-      const log = h("div", { class: "log" }, T("Перетащи предмет в контейнер. Можно и просто нажать на предмет, а потом на контейнер.", "Drag an item into a bin. Or tap the item, then tap the bin."));
+      const log = h("div", { class: "log hint-hand" }, T("Перетащи предмет в контейнер. Можно и просто нажать на предмет, а потом на контейнер.", "Drag an item into a bin. Or tap the item, then tap the bin."));
       ctx.el.append(tray, log, h("div", { class: "dock sbins" }, bins));
       function refill() {
         while (tray.children.length < 3 && queue.length) {
@@ -96,11 +96,11 @@
       ];
       const LEVELS = [5, 7, 9];
       let lv = 0, score = 0, fixed = 0, total = 0, wrong = 0, sel = null;
-      const hud = ctx.hud([{ k: "l", label: T("Уровень", "Level"), val: "1/3" }, { k: "f", label: T("Исправлено", "Fixed"), val: "0" }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
+      const hud = ctx.hud([{ k: "l", ic: "flag", label: T("Уровень", "Level"), val: "1/3" }, { k: "f", ic: "wrench", label: T("Исправлено", "Fixed"), val: "0" }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
       const health = ctx.meter(T("Здоровье леса", "Forest health"));
       const scene = h("div", { class: "field scenegrid" });
       const tools = TOOLS.map(t => { const el = FON.thing(t[1], t[2]); el.dataset.tool = t[0]; return el; });
-      const log = h("div", { class: "log" }, T("Перетащи предмет снизу на проблему или нажми на предмет, а потом на проблему. Мусор тащи в мешок.", "Drag a tool from below onto a problem, or tap the tool and then the problem. Drag litter into the bag."));
+      const log = h("div", { class: "log hint-hand" }, T("Перетащи предмет снизу на проблему или нажми на предмет, а потом на проблему. Мусор тащи в мешок.", "Drag a tool from below onto a problem, or tap the tool and then the problem. Drag litter into the bag."));
       const dock = h("div", { class: "dock" }, tools);
       ctx.el.append(health.row, scene, log, dock);
       const bag = tools[0];
@@ -169,12 +169,12 @@
       ];
       let li = 0, score = 0, moves = 0, sel = null;
       const cells = Array.from({ length: W * H }, () => ({ base: null, animal: null }));
-      const hud = ctx.hud([{ k: "l", label: T("Задание", "Task"), val: "1/3" }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
+      const hud = ctx.hud([{ k: "l", ic: "flag", label: T("Задание", "Task"), val: "1/3" }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
       const task = h("div", { class: "goalbox" }), checks = h("ul", { class: "checks" });
       const land = h("div", { class: "ecogrid", style: { gridTemplateColumns: "repeat(" + W + ",1fr)" } });
       const cellEls = cells.map((c, i) => { const el = h("div", { class: "ecocell" }); el.dataset.i = i; el.addEventListener("click", () => { if (sel) put(sel.dataset.k, i); else if (!cells[i].base && !cells[i].animal) FON.poke(el, T("Пустая земля. Перетащи сюда что-нибудь снизу.", "Empty land. Drag something here from below."), log); }); land.append(el); return el; });
       const palette = h("div", { class: "dock" }), log = h("div", { class: "log" });
-      const doneBtn = h("button", { class: "btn", type: "button", disabled: true, onclick: () => finishLevel() }, T("Готово!", "Done!"));
+      const doneBtn = h("button", { class: "btn", type: "button", disabled: true, onclick: () => finishLevel() }, FON.icon("check"), h("span", null, T("Готово!", "Done!")));
       ctx.el.append(task, land, checks, h("div", { class: "btnrow" }, doneBtn), log, palette);
       Object.keys(P).forEach(k => { const el = FON.thing(P[k][0], P[k][1]); el.dataset.k = k; palette.append(el); FON.drag(ctx, el, { targets: () => cellEls, drop: t => { if (t) put(k, +t.dataset.i); return false; }, tap: () => { sel = sel === el ? null : el; [...palette.children].forEach(x => x.classList.toggle("sel", x === sel)); if (sel) { sfx.pick(); log.textContent = P[k][1] + T(": теперь нажми на клетку земли.", ": now tap a tile on the land."); } } }); });
       const nb = i => { const x = i % W, y = i / W | 0, r = []; for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) { if (!dx && !dy) continue; const X = x + dx, Y = y + dy; if (X >= 0 && Y >= 0 && X < W && Y < H) r.push(Y * W + X); } return r; };
@@ -270,8 +270,8 @@
         ["woodpecker", T("Дятел", "Woodpecker"), T("Личинки в коре", "Grubs in bark"), T("Дятел — лесной доктор: он достаёт из коры вредителей.", "The woodpecker is a forest doctor: it pulls pests out of bark.")]
       ]);
       let round = 0, score = 0, matched = 0;
-      const hud = ctx.hud([{ k: "r", label: T("Раунд", "Round"), val: "1/3" }, { k: "m", label: T("Пары", "Pairs"), val: "0/12" }, { k: "s", label: T("Очки", "Score"), val: 0 }]);
-      const board = h("div", { class: "match" }), log = h("div", { class: "log" }, T("Перетащи еду к тому, кто её ест.", "Drag the food to who eats it."));
+      const hud = ctx.hud([{ k: "r", ic: "flag", label: T("Раунд", "Round"), val: "1/3" }, { k: "m", ic: "link", label: T("Пары", "Pairs"), val: "0/12" }, { k: "s", ic: "star", label: T("Очки", "Score"), val: 0 }]);
+      const board = h("div", { class: "match" }), log = h("div", { class: "log hint-hand" }, T("Перетащи еду к тому, кто её ест.", "Drag the food to who eats it."));
       ctx.el.append(board, log);
       function play() {
         board.innerHTML = ""; hud.set("r", (round + 1) + "/3");

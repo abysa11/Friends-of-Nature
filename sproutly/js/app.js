@@ -31,19 +31,7 @@
   const leaveGameOk = () => !inGame() || confirm(ui("exitGameQ"));
   const gname = g => FON.T(g.name[0], g.name[1]);
   /* Иконки: один стиль (обводка 2px, скруглённые концы, 24×24). */
-  const ICON = {
-    back: '<path d="M15 18l-6-6 6-6"/>',
-    chev: '<path d="M9 18l6-6-6-6"/>',
-    student: '<path d="M4 9l8-4 8 4-8 4-8-4z"/><path d="M8 11v4c0 1.5 1.8 3 4 3s4-1.5 4-3v-4"/><path d="M20 9v5"/>',
-    teacher: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M8 20h8M12 16v4"/>',
-    plus: '<path d="M12 5v14M5 12h14"/>',
-    key: '<circle cx="8" cy="15" r="4"/><path d="M11 12l9-9M17 6l3 3"/>',
-    leaf: '<path d="M5 19c0-8 5-14 14-14 0 9-6 14-14 14z"/><path d="M5 19l7-7"/>',
-    board: '<rect x="3" y="4" width="18" height="12" rx="2"/><path d="M7 20h10M12 16v4"/>',
-    phone: '<rect x="7" y="3" width="10" height="18" rx="2"/><path d="M11 18h2"/>',
-    check: '<path d="M5 12l5 5L20 7"/>'
-  };
-  const icon = n => h("span", { class: "ic", "aria-hidden": "true", html: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">' + ICON[n] + "</svg>" });
+  const icon = FON.icon;
   const backBtn = (fn, label) => h("button", { class: "back", type: "button", onclick: fn }, icon("back"), h("span", { class: "back-tx" }, label || ui("back")));
   const pick = (ic, title, desc, onclick, extra) => h("button", { class: "card pick" + (extra ? " " + extra : ""), type: "button", onclick },
     h("span", { class: "pick-ic" }, icon(ic)), h("span", { class: "pick-tx" }, h("b", null, title), desc ? h("small", null, desc) : null), h("span", { class: "chev" }, icon("chev")));
@@ -82,7 +70,7 @@
 
   function goalBar(id) {
     const txt = FON.T(FON.goals[id][0], FON.goals[id][1]);
-    return h("p", { class: "goal" }, txt);
+    return h("p", { class: "goal" }, icon("flag"), h("span", null, txt));
   }
   function gameCards(playable, board, walletKey) {
     return h("div", { class: "gcards" }, FON.games.map(g => {
@@ -100,13 +88,13 @@
   }
   function fsBtn() {
     const b = h("button", { class: "btn alt sm fsbtn", type: "button" });
-    const upd = () => { b.innerHTML = ""; b.append(document.fullscreenElement ? ui("exitFs") : ui("fullscreen")); };
+    const upd = () => { const on = !!document.fullscreenElement; b.replaceChildren(icon(on ? "shrink" : "expand"), h("span", { class: "fs-tx" }, on ? ui("exitFs") : ui("fullscreen"))); };
     b.onclick = () => { try { document.fullscreenElement ? document.exitFullscreen() : document.documentElement.requestFullscreen(); } catch (e) {} setTimeout(upd, 300); };
     upd(); return b;
   }
   function soundBtn() {
-    const b = h("button", { class: "btn alt sm soundbtn", type: "button" });
-    const upd = () => { b.textContent = FON.sfx.muted ? ui("soundOff") : ui("soundOn"); b.setAttribute("aria-pressed", String(!FON.sfx.muted)); };
+    const b = h("button", { class: "btn alt sm soundbtn icon-only", type: "button" });
+    const upd = () => { const t = FON.sfx.muted ? ui("soundOff") : ui("soundOn"); b.replaceChildren(icon(FON.sfx.muted ? "mute" : "sound")); b.setAttribute("aria-label", t); b.title = t; b.setAttribute("aria-pressed", String(!FON.sfx.muted)); };
     b.onclick = () => { FON.sfx.toggle(); upd(); }; upd(); return b;
   }
   function roomBar(code, onBack, extra) {
