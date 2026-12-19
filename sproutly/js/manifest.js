@@ -11,7 +11,7 @@ FON.STYLE = {
 };
 
 /* ключ -> другой ключ (одна и та же картинка используется в разных играх) */
-FON.ALIAS = {};
+FON.ALIAS = { "forest/deer": "animal/deer", "forest/squirrel": "animal/squirrel" };
 
 /* kind: item = один предмет на белом фоне (1:1); scene = целая сцена на всю картинку.
  * prio: 1 = нужно для самой игры, 2 = красота меню. */
