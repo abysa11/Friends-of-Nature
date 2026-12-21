@@ -26,33 +26,10 @@ function upstash(url, token) {
 function flat(arr) { const o = {}; for (let i = 0; i < (arr || []).length; i += 2) o[arr[i]] = arr[i + 1]; return o; }
 const pub = (h, players) => ({ code: h.code, group: Number(h.group), mode: h.mode, total: Number(h.total || 0), players: Number(players || 0) });
 
-/* Общие счётчики за всё время (без имён). Первый вызов досчитывает то, что было до счётчиков. */
-async function stats({ redis, pipe }) {
-  let s = flat(await redis(["HGETALL", "stats"]));
-  if (!s.init) {
-    const c = { rooms: 0, players: 0, games: 0, points: 0 };
-    let cur = "0";
-    do {
-      const [next, keys] = await redis(["SCAN", cur, "MATCH", "room:*", "COUNT", 500]); cur = String(next);
-      for (const k of keys) {
-        if (k.endsWith(":p")) {
-          for (const v of Object.values(flat(await redis(["HGETALL", k])))) { try { c.games += Object.keys(JSON.parse(v).scores || {}).length; } catch (e) {} }
-        } else {
-          const h = flat(await redis(["HGETALL", k])); c.rooms++; c.players += Number(h.nplayers) || 0; c.points += Number(h.total) || 0;
-        }
-      }
-    } while (cur !== "0");
-    await pipe([["HSET", "stats", "rooms", c.rooms, "players", c.players, "games", c.games, "points", c.points, "init", 1]]);
-    s = c;
-  }
-  return { rooms: Number(s.rooms) || 0, players: Number(s.players) || 0, games: Number(s.games) || 0, points: Number(s.points) || 0 };
-}
-
 /* handle({method, path, body, ip}, db) -> {status, json} */
 async function handle({ method, path, body, ip }, db) {
   const { redis, pipe } = db;
   const parts = path.split("/").filter(Boolean); // ["rooms", code, action]
-  if (parts[0] === "stats" && method === "GET") return { status: 200, json: await stats(db) };
   if (parts[0] !== "rooms") return { status: 404, json: { error: "not_found" } };
   body = body || {};
 
@@ -65,7 +42,7 @@ async function handle({ method, path, body, ip }, db) {
     for (let i = 0; i < 10; i++) {
       const code = rand(5), key = "room:" + code;
       if (await redis(["HSETNX", key, "code", code]) !== 1) continue; // код занят — берём другой
-      await pipe([["HSET", key, "group", group, "mode", mode, "total", 0, "created", Date.now(), "nplayers", 0], ["EXPIRE", key, ROOM_TTL_S], ["HINCRBY", "stats", "rooms", 1]]);
+      await pipe([["HSET", key, "group", group, "mode", mode, "total", 0, "created", Date.now(), "nplayers", 0], ["EXPIRE", key, ROOM_TTL_S]]);
       return { status: 200, json: pub({ code, group, mode, total: 0 }, 0) };
     }
     return { status: 500, json: { error: "server" } };
@@ -85,7 +62,7 @@ async function handle({ method, path, body, ip }, db) {
     const n = await redis(["HINCRBY", key, "nplayers", 1]);
     if (n > MAX_PLAYERS) { await redis(["HINCRBY", key, "nplayers", -1]); return { status: 400, json: { error: "room_full" } }; }
     const id = "p" + rand(8);
-    await pipe([["HSET", pkey, id, JSON.stringify({ name, scores: {} })], ...touch, ["HINCRBY", "stats", "players", 1]]);
+    await pipe([["HSET", pkey, id, JSON.stringify({ name, scores: {} })], ...touch]);
     return { status: 200, json: { playerId: id, group: Number(h.group), mode: h.mode } };
   }
 
@@ -95,7 +72,7 @@ async function handle({ method, path, body, ip }, db) {
     const raw = body.playerId ? await redis(["HGET", pkey, String(body.playerId)]) : null;
     if (!raw && h.mode !== "board") return { status: 400, json: { error: "bad_player" } }; // на телефонах нужен ученик
     const gained = Math.round(score * (h.mode === "board" ? BOARD_MULT : 1));
-    const cmds = [["HINCRBY", key, "total", gained], ...touch, ["HINCRBY", "stats", "games", 1], ["HINCRBY", "stats", "points", gained]];
+    const cmds = [["HINCRBY", key, "total", gained], ...touch];
     if (raw) {
       const p = JSON.parse(raw); p.scores[body.game] = Math.max(p.scores[body.game] || 0, Math.round(score));
       cmds.push(["HSET", pkey, String(body.playerId), JSON.stringify(p)]);
