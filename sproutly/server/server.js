@@ -25,6 +25,7 @@ function fileRedis() {
     HSET: (k, ...fv) => { const h = H(k); let n = 0; for (let i = 0; i < fv.length; i += 2) { if (!(fv[i] in h)) n++; h[fv[i]] = String(fv[i + 1]); } return n; },
     HGET: (k, f) => (d[k] && d[k][f] !== undefined ? d[k][f] : null),
     HGETALL: k => Object.entries(d[k] || {}).flat(),
+    SCAN: (cur, m, pat) => ["0", Object.keys(d).filter(k => k.startsWith(String(pat).replace("*", "")))],
     HINCRBY: (k, f, n) => { const h = H(k); h[f] = String(Number(h[f] || 0) + Number(n)); return Number(h[f]); }
   };
   const run = ([c, ...a]) => { const r = ops[c](...a); save(); return r; };

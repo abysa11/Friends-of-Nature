@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Статистика — Sproutly</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="64x64" href="assets/icon-sprout-64.png">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+<style>
+  .st{max-width:720px;margin:0 auto;padding:var(--s7) var(--s4)}
+  .st h1{font-size:32px;margin-bottom:var(--s2)}
+  .st-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:var(--s4);margin-top:var(--s5)}
+  .st-card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:var(--s5);box-shadow:var(--shadow)}
+  .st-num{font-size:40px;font-weight:800;line-height:1.1;color:var(--green-d);font-variant-numeric:tabular-nums}
+  .st-lbl{color:var(--ink-2);margin-top:var(--s1)}
+  .st-num.wait{color:transparent;background:var(--sand);border-radius:var(--r);width:96px}
+  .st a{color:var(--green-d)}
+  @media (max-width:420px){.st-grid{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<main class="st">
+  <h1>Статистика Sproutly</h1>
+  <p class="sub">За всё время, по всем классам. Имена учеников здесь не показываются.</p>
+  <div class="st-grid">
+    <div class="st-card"><div class="st-num wait" id="rooms">0</div><div class="st-lbl">комнат создано</div></div>
+    <div class="st-card"><div class="st-num wait" id="players">0</div><div class="st-lbl">учеников вошло</div></div>
+    <div class="st-card"><div class="st-num wait" id="games">0</div><div class="st-lbl">игр сыграно</div></div>
+    <div class="st-card"><div class="st-num wait" id="points">0</div><div class="st-lbl">очков набрано</div></div>
+  </div>
+  <p class="sub" id="note" style="margin-top:var(--s5)"><a href="/">На главную</a></p>
+</main>
+<script>
+fetch("/api/stats", { cache: "no-store" }).then(r => r.json()).then(s => {
+  for (const k of ["rooms", "players", "games", "points"]) {
+    const el = document.getElementById(k); el.classList.remove("wait"); el.textContent = Number(s[k] || 0).toLocaleString("ru-RU");
+  }
+}).catch(() => { document.getElementById("note").innerHTML = 'Не получилось загрузить. Обновите страницу. · <a href="/">На главную</a>'; });
+</script>
+</body>
+</html>
